@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
 import {
   User, Users, Wrench, Target, Crown, DollarSign, Gem,
   RotateCcw, BarChart3, AlertTriangle, Lightbulb, ArrowRight,
@@ -9,14 +9,17 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   PARAGONS, DIFFICULTY_MULTIPLIERS, POWER_LIMITS, GAME_VERSION,
   MAX_EQUIVALENT_POPS, CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE, PARAGON_BOOST_DEGREES,
+  paragonSlug,
 } from "./constants/paragons";
+import { REPO_URL } from "./constants/site";
 import {
   calculateParagonData, reverseCalculate, getBasePrice, getMaxT4Cost,
   splitIntoSacrificeTowers, maxT5sFor, soloCeilingFacts, MAX_POWER,
 } from "./utils/calculator";
-import AdUnit from "./components/AdUnit";
 import ParagonIcon from "./components/ParagonIcon";
 import BuildToolbar from "./components/BuildToolbar";
+import DegreeAnswers from "./components/DegreeAnswers";
+import ParagonLinks from "./components/ParagonLinks";
 import { decodeState } from "./utils/shareState";
 import { parseWholeNumber } from "./utils/number";
 
@@ -32,6 +35,10 @@ const n = (v) => v.toLocaleString("en-US");
 const MAX_INCOME = MAX_EQUIVALENT_POPS / 4;
 const compact = (v) => `${+(v / 1e6).toFixed(3)}M`;
 
+// The page is also rendered to HTML at build time (scripts/prerender.js), where
+// there is no window: every browser-only read below goes through this.
+const IN_BROWSER = typeof window !== "undefined";
+
 const ICON_SM = 14;
 const ICON_MD = 16;
 const ICON_LG = 20;
@@ -39,7 +46,7 @@ const ICON_LG = 20;
 export default function App() {
   // 1. Core State — the initial build is read from the URL (?paragon=&diff=&pops=…)
   // so shared links and the /paragons deep links open with the build preloaded.
-  const initialBuild = useMemo(() => decodeState(window.location.search), []);
+  const initialBuild = useMemo(() => decodeState(IN_BROWSER ? window.location.search : ""), []);
   const [selectedParagonId, setSelectedParagonId] = useState(() => initialBuild.paragon);
   const [difficulty, setDifficulty] = useState(() => initialBuild.difficulty);
   const [gameMode, setGameMode] = useState(() => initialBuild.gameMode); // "solo" or "coop"
@@ -48,6 +55,7 @@ export default function App() {
   const [lightMode, setLightMode] = useState(() => {
     // localStorage throws when site data is blocked (e.g. cookies disabled in
     // Chrome); the theme is a nicety, so fall back to the OS preference.
+    if (!IN_BROWSER) return false;
     try {
       const stored = localStorage.getItem("theme");
       if (stored) return stored === "light";
@@ -111,6 +119,8 @@ export default function App() {
   const [popAdderEntries, setPopAdderEntries] = useState([""]);
   const popAdderRefs = useRef([]);
   const popAdderTriggerRef = useRef(null);
+  // Row that should take focus once the next render has put it in the DOM.
+  const popAdderFocusRow = useRef(null);
 
   const popAdderTotal = useMemo(() => {
     return popAdderEntries.reduce((sum, v) => sum + parseWholeNumber(v), 0);
@@ -118,6 +128,7 @@ export default function App() {
 
   const openPopAdder = useCallback(() => {
     setPopAdderEntries([""]);
+    popAdderFocusRow.current = 0;
     setPopAdderOpen(true);
   }, []);
 
@@ -144,12 +155,12 @@ export default function App() {
   const handlePopAdderKeyDown = useCallback((e, idx) => {
     if (e.key === "Enter") {
       e.preventDefault();
+      popAdderFocusRow.current = idx + 1;
       setPopAdderEntries(prev => [...prev.slice(0, idx + 1), "", ...prev.slice(idx + 1)]);
-      setTimeout(() => popAdderRefs.current[idx + 1]?.focus(), 0);
     } else if (e.key === "Backspace" && popAdderEntries[idx] === "" && popAdderEntries.length > 1) {
       e.preventDefault();
+      popAdderFocusRow.current = Math.max(0, idx - 1);
       setPopAdderEntries(prev => prev.filter((_, i) => i !== idx));
-      setTimeout(() => popAdderRefs.current[Math.max(0, idx - 1)]?.focus(), 0);
     }
   }, [popAdderEntries]);
 
@@ -157,11 +168,13 @@ export default function App() {
     setPopAdderEntries(prev => (prev.length === 1 ? [""] : prev.filter((_, i) => i !== idx)));
   }, []);
 
-  useEffect(() => {
-    if (popAdderOpen) {
-      setTimeout(() => popAdderRefs.current[0]?.focus(), 50);
-    }
-  }, [popAdderOpen]);
+  // Move focus in the same frame the row appears. This used to wait on a timer,
+  // so a quick typist's next digit after Enter still landed in the row above.
+  useLayoutEffect(() => {
+    if (!popAdderOpen || popAdderFocusRow.current === null) return;
+    popAdderRefs.current[popAdderFocusRow.current]?.focus();
+    popAdderFocusRow.current = null;
+  }, [popAdderOpen, popAdderEntries]);
 
   useEffect(() => {
     if (!popAdderOpen) return;
@@ -340,7 +353,7 @@ export default function App() {
         <header className="site-header">
           <div className="logo-section">
             <span className="logo-icon">
-              <img src="/logo.png" alt="" width="24" height="24" />
+              <img src="/logo-96.png" alt="" width="24" height="24" />
             </span>
             <div className="logo-text">
               <h1>BTD6 Paragon Calculator</h1>
@@ -352,7 +365,7 @@ export default function App() {
             <a href="/paragons">Paragons</a>
             <a href="/degrees">Degrees</a>
             <a href="/faq">FAQ</a>
-            <a href="https://github.com/levisager11-oss/paragon-calc" target="_blank" rel="noopener noreferrer">Source</a>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source</a>
           </nav>
 
           <div className="header-actions">
@@ -361,7 +374,11 @@ export default function App() {
               onClick={() => setLightMode(prev => !prev)}
               aria-label={lightMode ? "Switch to dark theme" : "Switch to light theme"}
             >
-              {lightMode ? <Moon size={ICON_MD} /> : <Sun size={ICON_MD} />}
+              {/* Both icons are in the markup and the theme attribute picks
+                  one, so the pre-rendered page shows the right icon before
+                  the script has read the visitor's preference. */}
+              <Moon size={ICON_MD} className="theme-icon-moon" aria-hidden="true" />
+              <Sun size={ICON_MD} className="theme-icon-sun" aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -444,7 +461,7 @@ export default function App() {
                             <span className={`dropdown-tag ${p.category}`}>{p.category}</span>
                           </span>
                         </span>
-                        <span className="dropdown-price">${getBasePrice(p.mediumCost, difficulty).toLocaleString()}</span>
+                        <span className="dropdown-price">${getBasePrice(p.mediumCost, difficulty).toLocaleString("en-US")}</span>
                       </button>
                     )) : (
                       <p className="dropdown-empty">No paragon matches “{searchQuery}”.</p>
@@ -531,7 +548,10 @@ export default function App() {
                 <span className="active-chip-tower">{activeParagon.tower}</span>
               </span>
               <span className={`active-chip-tag ${activeParagon.category}`}>{activeParagon.category}</span>
-              <span className="active-chip-price">${getBasePrice(activeParagon.mediumCost, difficulty).toLocaleString()}</span>
+              <span className="active-chip-price">${getBasePrice(activeParagon.mediumCost, difficulty).toLocaleString("en-US")}</span>
+              <a className="active-chip-link" href={`/paragons/${paragonSlug(activeParagon)}`}>
+                Costs &amp; guide <ArrowRight size={ICON_SM} aria-hidden="true" />
+              </a>
             </div>
 
             <div className="paragon-suggestions">
@@ -604,7 +624,7 @@ export default function App() {
                         inputMode="numeric"
                         className="number-input"
                         aria-label="Total tower pops"
-                        value={pops.toLocaleString()}
+                        value={pops.toLocaleString("en-US")}
                         onChange={handlePopsText}
                       />
                     </div>
@@ -631,7 +651,7 @@ export default function App() {
                         inputMode="numeric"
                         className="number-input"
                         aria-label="Total cash generated"
-                        value={income.toLocaleString()}
+                        value={income.toLocaleString("en-US")}
                         onChange={handleIncomeText}
                       />
                     </div>
@@ -727,7 +747,7 @@ export default function App() {
                         inputMode="numeric"
                         className="number-input"
                         aria-label="Value of sacrificed non-T5 towers, in dollars"
-                        value={sacrificedTowerCash.toLocaleString()}
+                        value={sacrificedTowerCash.toLocaleString("en-US")}
                         onChange={handleSacrificeCashText}
                       />
                     </div>
@@ -754,13 +774,13 @@ export default function App() {
                         inputMode="numeric"
                         className="number-input"
                         aria-label="Cash slider injection, in dollars"
-                        value={sliderCash.toLocaleString()}
+                        value={sliderCash.toLocaleString("en-US")}
                         onChange={handleSliderCashText}
                       />
                     </div>
 
                     <p className="input-note">
-                      The in-game slider stops at {SLIDER_CAP_MULTIPLE}× the base price — <strong>${maxSliderLimit.toLocaleString()}</strong> for this build.
+                      The in-game slider stops at {SLIDER_CAP_MULTIPLE}× the base price — <strong>${maxSliderLimit.toLocaleString("en-US")}</strong> for this build.
                     </p>
 
                     {maxT4Cost > 0 && (
@@ -769,12 +789,12 @@ export default function App() {
                           Slider cash carries a 5% premium, so buying whole sacrifice towers with it is
                           always cheaper. The priciest single sacrifice here is a{" "}
                           <strong>{activeParagon.maxT4Build} {activeParagon.tower}</strong> at{" "}
-                          <strong>${maxT4Cost.toLocaleString()}</strong>.
+                          <strong>${maxT4Cost.toLocaleString("en-US")}</strong>.
                         </p>
                         {sliderTowerSplit.towers > 0 ? (
                           <button className="quick-btn cash-optimize-btn" onClick={optimizeCash}>
                             <Lightbulb size={ICON_SM} aria-hidden="true" />
-                            Move {sliderTowerSplit.towers} tower{sliderTowerSplit.towers > 1 ? "s" : ""} (${sliderTowerSplit.sacrificeCash.toLocaleString()}) off the slider
+                            Move {sliderTowerSplit.towers} tower{sliderTowerSplit.towers > 1 ? "s" : ""} (${sliderTowerSplit.sacrificeCash.toLocaleString("en-US")}) off the slider
                           </button>
                         ) : sliderCash > 0 ? (
                           <p className="cash-optimize-note">
@@ -789,13 +809,13 @@ export default function App() {
                         className="quick-btn"
                         onClick={() => { setSacrificedTowerCash(maxSacrificeCash); setSliderCash(0); }}
                       >
-                        Max via sacrifices (${maxSacrificeCash.toLocaleString()})
+                        Max via sacrifices (${maxSacrificeCash.toLocaleString("en-US")})
                       </button>
                       <button
                         className="quick-btn"
                         onClick={() => { setSliderCash(maxSliderLimit); setSacrificedTowerCash(0); }}
                       >
-                        Max via slider (${maxSliderLimit.toLocaleString()})
+                        Max via slider (${maxSliderLimit.toLocaleString("en-US")})
                       </button>
                       <button
                         className="quick-btn"
@@ -856,12 +876,12 @@ export default function App() {
                       className={`circular-gauge ${results.degree === 100 ? "is-complete" : ""}`}
                       style={{ '--pct': gaugePct }}
                       role="img"
-                      aria-label={`Degree ${results.degree}. ${results.totalPower.toLocaleString()} of ${MAX_POWER.toLocaleString()} power points.`}
+                      aria-label={`Degree ${results.degree}. ${results.totalPower.toLocaleString("en-US")} of ${MAX_POWER.toLocaleString("en-US")} power points.`}
                     >
                       <span className="degree-label">Degree</span>
                       <span className="degree-number">{results.degree}</span>
                       <span className="power-total">
-                        <span className="power-label-bold">{results.totalPower.toLocaleString()}</span> / {MAX_POWER.toLocaleString()}
+                        <span className="power-label-bold">{results.totalPower.toLocaleString("en-US")}</span> / {MAX_POWER.toLocaleString("en-US")}
                       </span>
                     </div>
                     {paragonBoost && (
@@ -873,9 +893,9 @@ export default function App() {
                   </div>
 
                   <div className="capabilities">
-                    <h4>
+                    <h3>
                       <Trophy size={ICON_SM} aria-hidden="true" /> What this Paragon does
-                    </h4>
+                    </h3>
                     <ul className="capabilities-list">
                       {activeParagon.abilities.map((ability, index) => (
                         <li key={index}>{ability}</li>
@@ -912,7 +932,7 @@ export default function App() {
                             <Icon size={ICON_SM} aria-hidden="true" /> {label}
                           </span>
                           <span className="breakdown-val">
-                            {row.power.toLocaleString()} / {row.max.toLocaleString()}
+                            {row.power.toLocaleString("en-US")} / {row.max.toLocaleString("en-US")}
                           </span>
                         </div>
                         <div className="progress-bar-container">
@@ -931,7 +951,7 @@ export default function App() {
                           <Gem size={ICON_SM} aria-hidden="true" /> Geraldo&rsquo;s totems
                         </span>
                         <span className="breakdown-val">
-                          +{results.powerBreakdown.totems.power.toLocaleString()} · uncapped
+                          +{results.powerBreakdown.totems.power.toLocaleString("en-US")} · uncapped
                         </span>
                       </div>
                     </div>
@@ -973,7 +993,7 @@ export default function App() {
                     </h3>
                     <p className="maxed-body">
                       {results.totalPower >= MAX_POWER
-                        ? `This build hits the ${MAX_POWER.toLocaleString()}-power ceiling.`
+                        ? `This build hits the ${MAX_POWER.toLocaleString("en-US")}-power ceiling.`
                         : `Paragon Boost carries this build from Degree ${results.baseDegree} to the Degree 100 ceiling.`}{" "}
                       Anything you add beyond it changes nothing in game.
                     </p>
@@ -981,8 +1001,6 @@ export default function App() {
                 )}
               </aside>
             </div>
-
-            <AdUnit slot="0987654321" format="auto" />
 
             {/* ── GOAL PLANNER ── */}
             <section className="panel goal-planner-panel" aria-label="Goal planner">
@@ -1019,7 +1037,7 @@ export default function App() {
                       <span className="input-label">
                         <Trophy size={ICON_MD} className="input-icon" aria-hidden="true" /> Target degree
                       </span>
-                      <span className="input-badge">{goalResults.targetPower.toLocaleString()} power</span>
+                      <span className="input-badge">{goalResults.targetPower.toLocaleString("en-US")} power</span>
                     </div>
                     <div className="control-row">
                       <input
@@ -1113,7 +1131,7 @@ export default function App() {
                       <div className="goal-impossible-text">
                         <strong>Degree {targetDegree} is out of reach</strong> with the sources switched on.
                         <p>
-                          You are {goalResults.remainingPower.toLocaleString()} power short. Turn on cash
+                          You are {goalResults.remainingPower.toLocaleString("en-US")} power short. Turn on cash
                           investment or Geraldo totems to close the gap.
                         </p>
                       </div>
@@ -1123,7 +1141,7 @@ export default function App() {
                       <div className="goal-row">
                         <Target size={ICON_SM} className="goal-row-icon" aria-hidden="true" />
                         <span className="goal-row-label">Pops &amp; income</span>
-                        <span className="goal-row-value">{goalResults.popsNeeded.toLocaleString()}</span>
+                        <span className="goal-row-value">{goalResults.popsNeeded.toLocaleString("en-US")}</span>
                         {goalResults.popsMaxed && <span className="goal-row-badge maxed">At cap</span>}
                       </div>
                       <div className={`goal-row ${!goalUseExtraT5s ? "goal-row-disabled" : ""}`}>
@@ -1137,14 +1155,14 @@ export default function App() {
                         <div className="goal-row">
                           <DollarSign size={ICON_SM} className="goal-row-icon" aria-hidden="true" />
                           <span className="goal-row-label">Cash on sacrifices</span>
-                          <span className="goal-row-value">${goalResults.sacrificeCashNeeded.toLocaleString()}</span>
+                          <span className="goal-row-value">${goalResults.sacrificeCashNeeded.toLocaleString("en-US")}</span>
                         </div>
                       )}
                       {goalResults.sliderCashNeeded > 0 && (
                         <div className="goal-row">
                           <DollarSign size={ICON_SM} className="goal-row-icon" aria-hidden="true" />
                           <span className="goal-row-label">Cash on the slider</span>
-                          <span className="goal-row-value">${goalResults.sliderCashNeeded.toLocaleString()}</span>
+                          <span className="goal-row-value">${goalResults.sliderCashNeeded.toLocaleString("en-US")}</span>
                         </div>
                       )}
                       <div className={`goal-row ${!goalUseTotems ? "goal-row-disabled" : ""}`}>
@@ -1156,13 +1174,20 @@ export default function App() {
 
                       <div className={`goal-total-cash ${goalResults.totalCashNeeded === 0 ? "goal-free" : ""}`}>
                         <span>{goalResults.totalCashNeeded === 0 ? "No cash needed" : "Total cash"}</span>
-                        <strong>${goalResults.totalCashNeeded.toLocaleString()}</strong>
+                        <strong>${goalResults.totalCashNeeded.toLocaleString("en-US")}</strong>
                       </div>
                     </div>
                   )}
                 </div>
               </div>
             </section>
+
+            {/* ── DEGREE 100 ANSWERS ── */}
+            <DegreeAnswers
+              paragon={activeParagon}
+              difficulty={difficulty}
+              difficultyName={DIFFICULTY_MULTIPLIERS[difficulty].name}
+            />
 
             {/* ── GUIDE ── */}
             <section className="guide-card" aria-label="How Paragon degrees are calculated">
@@ -1171,7 +1196,7 @@ export default function App() {
               </h2>
               <p className="section-lede">
                 A Paragon&rsquo;s degree comes from Paragon Power Points, which top out at{" "}
-                {MAX_POWER.toLocaleString()} at Degree 100. Three categories each have their own ceiling;
+                {MAX_POWER.toLocaleString("en-US")} at Degree 100. Three categories each have their own ceiling;
                 Geraldo&rsquo;s totems sit outside all of them. These are the Update {GAME_VERSION} rates —
                 upgrade tiers on sacrificed towers stopped counting in that update. The Xbox, PlayStation
                 and Switch versions have not received it yet and still use the older, lower caps, so
@@ -1180,7 +1205,7 @@ export default function App() {
 
               <div className="guide-grid">
                 <div className="guide-column">
-                  <h4><Target size={ICON_MD} aria-hidden="true" />Pops &amp; income — {n(POWER_LIMITS.pops.maxPower)} max</h4>
+                  <h3><Target size={ICON_MD} aria-hidden="true" />Pops &amp; income — {n(POWER_LIMITS.pops.maxPower)} max</h3>
                   <p>Damage dealt and cash earned by the towers you feed in.</p>
                   <ul className="guide-list">
                     <li>1 power per <strong>180 pops</strong>.</li>
@@ -1191,7 +1216,7 @@ export default function App() {
                 </div>
 
                 <div className="guide-column">
-                  <h4><Crown size={ICON_MD} aria-hidden="true" />Extra Tier 5s — {n(POWER_LIMITS.t5.maxPower)} max</h4>
+                  <h3><Crown size={ICON_MD} aria-hidden="true" />Extra Tier 5s — {n(POWER_LIMITS.t5.maxPower)} max</h3>
                   <p>Tier 5s absorbed beyond the three the Paragon is built from.</p>
                   <ul className="guide-list">
                     <li>{n(POWER_LIMITS.t5.pointsPerExtra)} power per <strong>extra Tier 5</strong>.</li>
@@ -1202,7 +1227,7 @@ export default function App() {
                 </div>
 
                 <div className="guide-column">
-                  <h4><DollarSign size={ICON_MD} aria-hidden="true" />Cash invested — {n(POWER_LIMITS.cash.maxPower)} max</h4>
+                  <h3><DollarSign size={ICON_MD} aria-hidden="true" />Cash invested — {n(POWER_LIMITS.cash.maxPower)} max</h3>
                   <p>Money spent on sacrifices, or pushed in on the slider.</p>
                   <ul className="guide-list">
                     <li>Sacrificed towers: 20,000 power per base price spent — <strong>100% efficient</strong>.</li>
@@ -1213,10 +1238,10 @@ export default function App() {
                 </div>
 
                 <div className="guide-column">
-                  <h4><Gem size={ICON_MD} aria-hidden="true" />Geraldo&rsquo;s totems — uncapped</h4>
+                  <h3><Gem size={ICON_MD} aria-hidden="true" />Geraldo&rsquo;s totems — uncapped</h3>
                   <p>Each Paragon Power Totem adds a flat 2,000 power.</p>
                   <ul className="guide-list">
-                    <li>Maxed pops and cash alone reach <strong>{SOLO.power.toLocaleString()} power</strong> — Degree {SOLO.degree}, solo, with no totems.</li>
+                    <li>Maxed pops and cash alone reach <strong>{SOLO.power.toLocaleString("en-US")} power</strong> — Degree {SOLO.degree}, solo, with no totems.</li>
                     <li>Each totem stands in for <strong>360,000 pops</strong> or 2,000 power of cash you have not spent.</li>
                     <li>They are the quickest way to a higher degree before the late rounds.</li>
                   </ul>
@@ -1225,6 +1250,8 @@ export default function App() {
             </section>
           </main>
         </div>
+
+        <ParagonLinks />
 
         {/* ── MORE FROM THE DEVELOPER ── */}
         <section className="more-games" aria-labelledby="more-games-title">
@@ -1246,9 +1273,9 @@ export default function App() {
             <span className="footer-sep" aria-hidden="true">·</span>
             <a href="/about">About &amp; privacy</a>
             <span className="footer-sep" aria-hidden="true">·</span>
-            <a href="https://github.com/levisager11-oss/paragon-calc" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source on GitHub</a>
             <span className="footer-sep" aria-hidden="true">·</span>
-            <a href="https://github.com/levisager11-oss/paragon-calc#api" target="_blank" rel="noopener noreferrer">JSON API</a>
+            <a href={`${REPO_URL}#api`} target="_blank" rel="noopener noreferrer">JSON API</a>
           </nav>
           <p>
             An open-source degree calculator for Bloons TD 6 Paragons. The degree curve and power caps
@@ -1265,7 +1292,7 @@ export default function App() {
       {!gaugeVisible && (
         <a className="degree-bar" href="#results" aria-label={`Degree ${results.degree}. Jump to results.`}>
           <span>Degree <strong>{results.degree}</strong></span>
-          <span>{results.totalPower.toLocaleString()} / {MAX_POWER.toLocaleString()} power</span>
+          <span>{results.totalPower.toLocaleString("en-US")} / {MAX_POWER.toLocaleString("en-US")} power</span>
         </a>
       )}
 
@@ -1316,8 +1343,8 @@ export default function App() {
               <button
                 className="pop-adder-add-row"
                 onClick={() => {
+                  popAdderFocusRow.current = popAdderEntries.length;
                   setPopAdderEntries(prev => [...prev, ""]);
-                  setTimeout(() => popAdderRefs.current[popAdderEntries.length]?.focus(), 0);
                 }}
               >
                 <Plus size={ICON_SM} aria-hidden="true" /> Add row
@@ -1326,7 +1353,7 @@ export default function App() {
 
             <div className="pop-adder-footer">
               <p className="pop-adder-total">
-                Total <strong>{popAdderTotal.toLocaleString()}</strong> pops
+                Total <strong>{popAdderTotal.toLocaleString("en-US")}</strong> pops
               </p>
               <div className="pop-adder-actions">
                 <button className="quick-btn" onClick={closePopAdder}>Cancel</button>

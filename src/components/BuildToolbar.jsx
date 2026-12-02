@@ -5,7 +5,7 @@ import {
 import { PARAGONS } from "../constants/paragons.js";
 import ParagonIcon from "./ParagonIcon.jsx";
 import {
-  buildShareUrl, buildEmbedSnippet, buildEmbedPreviewUrl,
+  buildShareUrl, buildEmbedSnippet, buildEmbedPreviewUrl, normalizeState,
 } from "../utils/shareState.js";
 import { listBuilds, saveBuild, deleteBuild } from "../utils/savedBuilds.js";
 import { exportResultImage } from "../utils/shareImage.js";
@@ -72,7 +72,7 @@ export default function BuildToolbar({ state, results, paragon, onLoadState, sha
   }, [saveName, state]);
 
   const doLoad = useCallback((b) => {
-    onLoadState(b.state);
+    onLoadState(normalizeState(b.state));
     setDialog(null);
   }, [onLoadState]);
 
@@ -123,9 +123,9 @@ export default function BuildToolbar({ state, results, paragon, onLoadState, sha
 
       {dialog && (
         <div className="bt-overlay" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-          <div className="bt-modal" role="dialog" aria-modal="true">
+          <div className="bt-modal" role="dialog" aria-modal="true" aria-labelledby="bt-dialog-title">
             <div className="bt-modal-head">
-              <h3>
+              <h3 id="bt-dialog-title">
                 {dialog === "share" && "Share this build"}
                 {dialog === "embed" && "Embed this calculator"}
                 {dialog === "save" && "Save build"}

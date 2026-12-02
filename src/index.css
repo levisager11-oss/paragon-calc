@@ -265,8 +265,6 @@ kbd {
 }
 
 .page {
-  /* Containing block for pending ad slots, so they measure the content width. */
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s-12);
@@ -438,6 +436,10 @@ main {
   color: var(--text);
 }
 .theme-toggle-btn svg { width: 16px; height: 16px; }
+/* The button offers the theme you are not on: a sun in the dark, a moon in the
+   light. Driven by the attribute, not React state, so it is right pre-render. */
+[data-theme="light"] .theme-icon-sun { display: none; }
+:root:not([data-theme="light"]) .theme-icon-moon { display: none; }
 
 /* Switch */
 .toggle-switch { display: inline-flex; flex-shrink: 0; cursor: pointer; }
@@ -793,6 +795,18 @@ main {
   color: var(--text);
 }
 
+.active-chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .paragon-suggestions {
   display: flex;
   align-items: center;
@@ -1022,13 +1036,13 @@ main {
 }
 
 .capabilities { border-top: 1px solid var(--border); padding-top: var(--s-4); }
-.capabilities h4 {
+.capabilities h3 {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   margin-bottom: var(--s-3);
 }
-.capabilities h4 svg { width: 14px; height: 14px; color: var(--text-subtle); }
+.capabilities h3 svg { width: 14px; height: 14px; color: var(--text-subtle); }
 .capabilities-list { display: flex; flex-direction: column; gap: var(--s-2); }
 .capabilities-list li {
   position: relative;
@@ -1353,7 +1367,7 @@ main {
   margin-top: var(--s-6);
 }
 .guide-column { display: flex; flex-direction: column; gap: var(--s-3); }
-.guide-column h4 {
+.guide-column h3 {
   display: flex;
   align-items: flex-start;
   gap: var(--s-2);
@@ -1362,7 +1376,7 @@ main {
 }
 /* Optically align the icon to the cap-height of the first line rather than
    letting it float to the middle of a wrapped heading. */
-.guide-column h4 svg {
+.guide-column h3 svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -1570,33 +1584,102 @@ main {
 .pop-adder-apply:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
 
 /* ============================================================================
-   Ads & footer
+   Footer
    ========================================================================== */
 
-/* An ad slot stays out of the layout until AdSense reports it filled, so an
-   unfilled or blocked slot leaves no gap. It must NOT be display:none while it
-   waits: AdSense measures the slot when it is requested and refuses one with no
-   width ("No slot size for availableWidth=0"), so a hidden slot can never fill.
-   Taking it out of flow keeps its width and removes it from the flex gaps. */
-.ad-container {
+/* ---- Degree 100 answers ---- */
+.table-scroll { overflow-x: auto; margin-top: var(--s-6); }
+.req-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+.req-table th,
+.req-table td {
+  text-align: left;
+  padding: var(--s-3) var(--s-4) var(--s-3) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.req-table thead th { color: var(--text-subtle); font-weight: 500; }
+.req-table tbody th { color: var(--text); font-weight: 600; white-space: nowrap; }
+.req-table td { color: var(--text-muted); }
+.req-table th:last-child,
+.req-table td:last-child {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.req-table tbody td:last-child { color: var(--text); font-weight: 600; }
+.req-table tbody tr:last-child th,
+.req-table tbody tr:last-child td { border-bottom: none; }
+
+.answers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-8);
+  margin-top: var(--s-8);
+}
+.answer { display: flex; flex-direction: column; gap: var(--s-2); }
+.answer h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: 600;
+}
+.answer p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-muted);
+}
+.answer p strong { color: var(--text); font-weight: 600; }
+
+/* ---- Links to every Paragon's page ---- */
+.paragon-links { display: flex; flex-direction: column; gap: var(--s-4); margin-bottom: var(--s-12); }
+.paragon-links-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.paragon-link {
   display: flex;
-  justify-content: center;
-  overflow: hidden;
+  align-items: center;
+  gap: var(--s-3);
+  height: 100%;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text);
+  transition: background var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease);
 }
-.ad-container.is-pending {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0;
-  visibility: hidden;
-  pointer-events: none;
+.paragon-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  text-decoration: none;
 }
-.ad-container ins { width: 100%; }
+.paragon-link .paragon-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.paragon-link-text { display: flex; flex-direction: column; min-width: 0; }
+.paragon-link-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: 600;
+}
+.paragon-link-sub {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-subtle);
+}
 
 .more-games {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
+  margin-bottom: var(--s-10);
 }
 .more-games-text {
   max-width: 66ch;
@@ -1773,6 +1856,7 @@ input:focus-visible,
   .goal-planner-body { grid-template-columns: minmax(0, 1fr); }
 
   .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paragon-links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .sticky-results { position: static; }
 }
@@ -1792,16 +1876,31 @@ input:focus-visible,
   .site-header { height: auto; padding: var(--s-4) 0; flex-wrap: wrap; }
   .site-nav { order: 3; width: 100%; gap: var(--s-5); }
 
+  /* Cards give up some padding on a phone so the content keeps its width.
+     (This rule lost its body in an earlier edit and silently merged into the
+     .control-row rule below, leaving every card at desktop padding.) */
   .panel,
   .breakdown-card,
   .diagnostics-card,
-  .guide-card,
+  .guide-card { padding: var(--s-5) var(--s-4); }
 
   .control-row { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .number-input { width: 100%; text-align: left; }
 
   .goal-toggle-row { align-items: flex-start; }
   .guide-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  /* The chip has no room for a fifth item beside the price: the link takes
+     its own row underneath. */
+  .paragon-active-chip { flex-wrap: wrap; }
+  .active-chip-link {
+    flex-basis: 100%;
+    padding: var(--s-3) 0 0;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .answers-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .paragon-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .req-table tbody th { white-space: normal; }
   .goal-cash-group { width: 100%; overflow-x: auto; }
 
   .input-note-tight { padding-right: 0; }
@@ -1811,6 +1910,7 @@ input:focus-visible,
 }
 
 @media (max-width: 480px) {
+  .paragon-links-grid { grid-template-columns: minmax(0, 1fr); }
   .logo-text p { display: none; }
   .circular-gauge { width: 168px; height: 168px; }
   .quick-buttons { gap: var(--s-1); }
@@ -1819,6 +1919,12 @@ input:focus-visible,
 
 /* Touch targets: coarse pointers get the full 44px minimum. */
 @media (pointer: coarse) {
+  /* Text links in the navigation were 20px tall — too small to hit reliably
+     with a thumb. Padding grows the target without moving the text. */
+  .site-nav a,
+  .footer-nav a,
+  .active-chip-link { padding-top: var(--s-2); padding-bottom: var(--s-2); }
+
   .control-btn,
   .quick-btn,
   .suggestion-chip { min-height: 40px; }

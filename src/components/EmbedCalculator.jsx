@@ -60,7 +60,7 @@ export default function EmbedCalculator() {
     <div className="embed">
       <div className="embed-top">
         <a className="embed-brand" href={fullUrl} target="_blank" rel="noopener noreferrer">
-          <img src="/logo.png" alt="" width="22" height="22" /> BTD6 Paragon Calculator
+          <img src="/logo-96.png" alt="" width="22" height="22" /> BTD6 Paragon Calculator
         </a>
         <span className="embed-deg">Degree <strong>{results.degree}</strong></span>
       </div>
@@ -71,11 +71,11 @@ export default function EmbedCalculator() {
             className={`embed-ring ${results.degree === 100 ? "is-complete" : ""}`}
             style={{ "--pct": Math.min(100, (results.totalPower / MAX_POWER) * 100) }}
             role="img"
-            aria-label={`Degree ${results.degree}. ${results.totalPower.toLocaleString()} of ${MAX_POWER.toLocaleString()} power points.`}
+            aria-label={`Degree ${results.degree}. ${results.totalPower.toLocaleString("en-US")} of ${MAX_POWER.toLocaleString("en-US")} power points.`}
           >
             <span className="embed-ring-deg">{results.degree}</span>
             <span className="embed-ring-pow">
-              {results.totalPower.toLocaleString()}<br />/ {MAX_POWER.toLocaleString()}
+              {results.totalPower.toLocaleString("en-US")}<br />/ {MAX_POWER.toLocaleString("en-US")}
             </span>
           </div>
           <div className="embed-bars">
@@ -139,7 +139,7 @@ function Field({ label, value, onChange, disabled }) {
         type="text"
         inputMode="numeric"
         disabled={disabled}
-        value={value.toLocaleString()}
+        value={value.toLocaleString("en-US")}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>

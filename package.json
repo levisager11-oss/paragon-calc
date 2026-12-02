@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-pages.js",
+    "build": "vite build && node scripts/prerender.js && node scripts/generate-pages.js",
     "gen:pages": "node scripts/generate-pages.js",
+    "set-domain": "node scripts/set-domain.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

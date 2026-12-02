@@ -3,8 +3,9 @@
 // predictable. The only image loaded is the paragon's own artwork, served from
 // this origin, so the canvas is never tainted.
 
-import { getBasePrice } from "./calculator.js";
+import { getBasePrice, MAX_POWER } from "./calculator.js";
 import { paragonArt } from "../constants/paragons.js";
+import { SITE_HOST } from "../constants/site.js";
 
 const W = 1200;
 const H = 630;
@@ -143,24 +144,28 @@ export async function exportResultImage({ paragon, difficulty, gameMode, playerC
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
-  const frac = Math.max(0, Math.min(1, results.degree / 100));
-  ctx.strokeStyle = accent;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
-  ctx.stroke();
-  ctx.lineCap = "butt";
+  // Filled by power, like the gauge on the page — not by degree, which drew a
+  // stray blob at the top of an empty build (Degree 1 is 0 power, not 1%).
+  const frac = Math.max(0, Math.min(1, results.totalPower / MAX_POWER));
+  if (frac > 0) {
+    ctx.strokeStyle = accent;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+    ctx.stroke();
+    ctx.lineCap = "butt";
+  }
 
   ctx.textAlign = "center";
   ctx.fillStyle = T.subtle;
   ctx.font = `600 22px ${FONT_SANS}`;
-  ctx.fillText("DEGREE", cx, cy - 42);
+  ctx.fillText("DEGREE", cx, cy - 54);
   ctx.fillStyle = T.text;
   ctx.font = `700 104px ${FONT_DISPLAY}`;
   ctx.fillText(String(results.degree), cx, cy + 36);
   ctx.fillStyle = T.muted;
   ctx.font = `600 22px ${FONT_SANS}`;
-  ctx.fillText(`${numFmt(results.totalPower)} / 200,000`, cx, cy + 78);
+  ctx.fillText(`${numFmt(results.totalPower)} / ${numFmt(MAX_POWER)}`, cx, cy + 78);
   ctx.textAlign = "left";
 
   // Power breakdown bars (right)
@@ -209,7 +214,7 @@ export async function exportResultImage({ paragon, difficulty, gameMode, playerC
 
   ctx.fillStyle = T.text;
   ctx.font = `600 24px ${FONT_DISPLAY}`;
-  ctx.fillText("paragon-calc.vercel.app", 64, 584);
+  ctx.fillText(SITE_HOST, 64, 584);
 
   const basePrice = getBasePrice(paragon.mediumCost, difficulty);
   const diffLabel = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
