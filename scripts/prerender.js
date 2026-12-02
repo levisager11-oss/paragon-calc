@@ -24,7 +24,9 @@ import { build } from "vite";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.resolve(ROOT, process.argv[2] || "dist");
-const SSR_DIR = path.join(ROOT, "node_modules", ".prerender");
+// Inside the project but outside node_modules, so the bundle is covered by the
+// root package.json's "type": "module" on every Node version.
+const SSR_DIR = path.join(ROOT, ".prerender");
 const MARKER = "<!--prerender-->";
 
 async function main() {

@@ -33,7 +33,7 @@ import {
   CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE, CASH_POWER_PER_BASE_PRICE,
 } from "../src/constants/paragons.js";
 import {
-  getBasePrice, getMaxT4Cost, getPowerThreshold, reverseCalculate, soloCeilingFacts, maxT5sFor,
+  getBasePrice, getMaxT4Cost, getPowerThreshold, reverseCalculate, maxT5sFor,
   cashForPower, MAX_POWER,
 } from "../src/utils/calculator.js";
 import { degreeStats } from "../src/utils/degreeStats.js";
@@ -461,8 +461,6 @@ function paragonPage(p) {
   });
   const maxT4 = getMaxT4Cost(p, "medium");
 
-  const soloFacts = soloCeilingFacts(p);
-
   const plan = (gameMode) => reverseCalculate({
     paragon: p,
     difficulty: "medium",
@@ -556,7 +554,7 @@ function paragonPage(p) {
   <section class="card">
     <h2>Degree 100 ${esc(p.name)} requirements</h2>
     <p>Degree 100 takes <strong>${num(MAX_POWER)} Paragon power</strong>. Since Update ${esc(GAME_VERSION)}, maxed pops and cash alone come to ${num(
-      soloFacts.power
+      POWER_LIMITS.pops.maxPower + POWER_LIMITS.cash.maxPower
     )} power, so a solo ${esc(
       p.name
     )} needs no Geraldo totems to max out. The path that spends the least cash on Medium:</p>

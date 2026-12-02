@@ -14,7 +14,6 @@ const TOTEM_POWER = 2000;
 // Every figure below is worked out from the engine's own limits, so a balance
 // patch that changes POWER_LIMITS rewrites these answers with it.
 const POPS_CAP_DEGREE = calculateDegreeFromPower(POWER_LIMITS.pops.maxPower);
-const POPS_WITH_MAX_CASH = (MAX_POWER - POWER_LIMITS.cash.maxPower) * POWER_LIMITS.pops.popDivisor;
 const TOTEMS_ALONE = Math.ceil(MAX_POWER / TOTEM_POWER);
 const POPS_PER_TOTEM = TOTEM_POWER * POWER_LIMITS.pops.popDivisor;
 const TOP = degreeStats(100);
@@ -29,11 +28,15 @@ export default function DegreeAnswers({ paragon, difficulty, difficultyName }) {
   const cashToFill = basePrice * CASH_CAP_MULTIPLE;
   const coopT5s = maxT5sFor(paragon, "coop", 4);
 
-  // What is left for cash once pops are maxed in solo play. The Dart Monkey and
-  // Ice Monkey can absorb one extra Tier 5 solo, which the Goal Planner above
-  // counts — so this has to count it too, or the two would disagree.
+  // What is left for pops once cash is maxed, and for cash once pops are
+  // maxed, in solo play. The Dart Monkey and Ice Monkey can absorb one extra
+  // Tier 5 solo, which the Goal Planner above counts — so both answers have to
+  // count it too, or they would disagree with the planner and with each other.
   const soloT5s = maxT5sFor(paragon, "solo");
   const soloT5Power = Math.min(POWER_LIMITS.t5.maxPower, soloT5s * POWER_LIMITS.t5.pointsPerExtra);
+  const soloT5Clause = soloT5s > 0 ? ` and the one extra Tier 5 the ${paragon.tower} can absorb solo` : "";
+  const popsWithMaxCash =
+    (MAX_POWER - POWER_LIMITS.cash.maxPower - soloT5Power) * POWER_LIMITS.pops.popDivisor;
   const cashPowerLeft = MAX_POWER - POWER_LIMITS.pops.maxPower - soloT5Power;
   const cashMultipleLeft = +(cashPowerLeft / CASH_POWER_PER_BASE_PRICE).toFixed(2);
   const cashWithMaxPops = cashForPower(cashPowerLeft, CASH_POWER_PER_BASE_PRICE / basePrice);
@@ -94,7 +97,7 @@ export default function DegreeAnswers({ paragon, difficulty, difficultyName }) {
         <div className="answer">
           <h3>How many pops do you need for a Degree 100 Paragon?</h3>
           <p>
-            <strong>{n(POPS_WITH_MAX_CASH)} pops</strong> when cash is maxed. Pops on their own are
+            <strong>{n(popsWithMaxCash)} pops</strong> with cash maxed{soloT5Clause}. Pops on their own are
             not enough: the category stops counting at {n(MAX_EQUIVALENT_POPS)} pops
             ({n(POWER_LIMITS.pops.maxPower)} power), which is Degree {POPS_CAP_DEGREE}. Cash the
             sacrificed towers generated counts too, at 4 pops per $1.
@@ -104,9 +107,7 @@ export default function DegreeAnswers({ paragon, difficulty, difficultyName }) {
         <div className="answer">
           <h3>How much money does a Degree 100 Paragon need?</h3>
           <p>
-            With pops maxed
-            {soloT5s > 0 && ` and the one extra Tier 5 the ${paragon.tower} can absorb solo`}, the
-            rest is {n(cashPowerLeft)} power of cash:{" "}
+            With pops maxed{soloT5Clause}, the rest is {n(cashPowerLeft)} power of cash:{" "}
             <strong>{cashMultipleLeft}× the Paragon&rsquo;s price</strong> spent on the towers you
             sacrifice. For {paragon.name} on {difficultyName} that is{" "}
             <strong>${n(cashWithMaxPops)}</strong>, on top of the ${n(basePrice)} Paragon itself.
