@@ -453,7 +453,7 @@ export function calculateParagonData({
   if (degree < 100 && powerGap > 0) {
     const shortfallNote = (covered) =>
       covered < powerGap
-        ? ` That maxes this category but still leaves ${(powerGap - covered).toLocaleString()} power to find elsewhere.`
+        ? ` That maxes this category but still leaves ${(powerGap - covered).toLocaleString("en-US")} power to find elsewhere.`
         : "";
 
     // How many more pops (or income) are needed
@@ -470,7 +470,7 @@ export function calculateParagonData({
       );
       recommendations.push({
         type: "pops",
-        text: `Accumulate ${extraPopsNeeded.toLocaleString()} more pops (or $${Math.ceil(extraPopsNeeded / 4).toLocaleString()} more income) across sacrificed towers.${shortfallNote(popsPowerNeeded)}`,
+        text: `Accumulate ${extraPopsNeeded.toLocaleString("en-US")} more pops (or $${Math.ceil(extraPopsNeeded / 4).toLocaleString("en-US")} more income) across sacrificed towers.${shortfallNote(popsPowerNeeded)}`,
         value: extraPopsNeeded
       });
     }
@@ -485,12 +485,12 @@ export function calculateParagonData({
 
       recommendations.push({
         type: "cash_sacrifice",
-        text: `Spend $${sacrificeCashNeeded.toLocaleString()} more on non-T5 towers to sacrifice (100% efficient).${shortfallNote(cashPowerNeeded)}`,
+        text: `Spend $${sacrificeCashNeeded.toLocaleString("en-US")} more on non-T5 towers to sacrifice (100% efficient).${shortfallNote(cashPowerNeeded)}`,
         value: sacrificeCashNeeded
       });
       recommendations.push({
         type: "cash_slider",
-        text: `Inject $${sliderCashNeeded.toLocaleString()} more via the Cash Slider (+5% premium cost).${shortfallNote(cashPowerNeeded)}`,
+        text: `Inject $${sliderCashNeeded.toLocaleString("en-US")} more via the Cash Slider (+5% premium cost).${shortfallNote(cashPowerNeeded)}`,
         value: sliderCashNeeded
       });
     }
@@ -509,13 +509,13 @@ export function calculateParagonData({
   if (popsCapped) {
     warnings.push({
       type: "pops",
-      text: `Pops & Income power is fully maxed (${POWER_LIMITS.pops.maxPower.toLocaleString()} pts). The extra ${Math.round(equivalentPops - MAX_EQUIVALENT_POPS).toLocaleString()} equivalent pops are wasted.`
+      text: `Pops & Income power is fully maxed (${POWER_LIMITS.pops.maxPower.toLocaleString("en-US")} pts). The extra ${Math.round(equivalentPops - MAX_EQUIVALENT_POPS).toLocaleString("en-US")} equivalent pops are wasted.`
     });
   }
   if (cashCapped && wastedCash > 0) {
     warnings.push({
       type: "cash",
-      text: `Cash investment is fully maxed (${POWER_LIMITS.cash.maxPower.toLocaleString()} pts). You are wasting $${wastedCash.toLocaleString()} which provides zero benefit! Reduce your cash slider or sacrifice less.`
+      text: `Cash investment is fully maxed (${POWER_LIMITS.cash.maxPower.toLocaleString("en-US")} pts). You are wasting $${wastedCash.toLocaleString("en-US")} which provides zero benefit! Reduce your cash slider or sacrifice less.`
     });
   }
   if (t5Capped) {

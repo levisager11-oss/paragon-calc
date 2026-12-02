@@ -14,6 +14,7 @@ inputs to hit it.
 - **Shareable builds** — every build round-trips through the URL; save, embed or export a PNG
 - **Public JSON API** — `POST /api/paragon/calculate`, for Discord bots and integrations
 - **Static SEO pages** — `/paragons`, `/paragons/<slug>`, `/degrees`, `/faq` and `/about` are pre-rendered HTML
+- **Pre-rendered calculator** — the build renders the app into `index.html`, so the page has its content before the bundle runs
 - **Co-op lobby size and Paragon Boost** — 2–4 players set the extra-Tier-5 ceiling; the perk adds 25 degrees (max 100)
 
 ## The formula
@@ -147,7 +148,7 @@ requests a file that isn't there; `scripts/generate-pages.js` does the same
 check on disk, so the static pages never emit a broken image.
 
 Bloons TD 6 artwork is Ninja Kiwi's. Whatever lands here is redistributed from a
-site that serves ads, so confirm you have the right to use it before shipping.
+public site, so confirm you have the right to use it before shipping.
 
 ## Development
 
@@ -156,7 +157,7 @@ npm install
 npm run dev        # vite dev server
 npm run lint       # eslint
 npm test           # vitest
-npm run build      # vite build + static page generation into dist/
+npm run build      # vite build, pre-render the calculator, generate the static pages into dist/
 npm run preview    # serve dist/
 ```
 
@@ -164,7 +165,7 @@ Two generators are dev-time only; their output is committed so production builds
 stay dependency-free:
 
 ```bash
-npm run gen:pages    # /paragons, /paragons/<slug>, /faq and sitemap.xml (also run by `build`)
+npm run gen:pages    # the static pages, 404.html, sitemap.xml, robots.txt and llms.txt (also run by `build`)
 npm run gen:images   # public/og-image.png and the PWA icons — needs Chromium (see CHROME_BIN)
 ```
 
@@ -174,13 +175,45 @@ npm run gen:images   # public/og-image.png and the PWA icons — needs Chromium 
 src/utils/calculator.js      the engine — degree curve, power caps, reverse solver
 src/constants/paragons.js    paragon roster, costs and power limits (single source of truth)
 src/constants/faq.js         FAQ copy; numbers are computed from the engine, not typed
+src/constants/site.js        the site's public address — the only place it is written
 src/index.css                design tokens + every component style
 src/App.jsx                  the calculator
-src/components/              embed widget, build toolbar, ad slot
+src/components/              embed widget, build toolbar, Degree 100 answers, Paragon links
 api/                         serverless handlers; api/_lib/shared.js re-exports the engine
-scripts/generate-pages.js    static SEO pages + sitemap
+scripts/prerender.js         renders the calculator into dist/index.html after `vite build`
+scripts/generate-pages.js    static SEO pages, 404 page, sitemap, robots.txt, llms.txt
 scripts/generate-images.js   social card + PWA icons
+scripts/set-domain.js        moves the site to another domain (see below)
 ```
+
+### How pages are served
+
+`vercel.json` turns on `cleanUrls` and turns off trailing slashes, so every page
+has exactly one address (`/paragons/`, `/index.html` and `/embed.html` redirect
+to `/paragons`, `/` and `/embed`). There is no catch-all rewrite: an address
+that matches no file gets `404.html` with a real 404 status, instead of the
+calculator with a 200.
+
+The calculator is pre-rendered but not hydrated. `src/main.jsx` mounts with
+`createRoot`, which swaps the pre-rendered markup for an identical tree, so the
+stored theme and shared-build links cannot cause hydration mismatches. A link
+that carries a build (`?paragon=…`) shows a neutral skeleton until the bundle
+has loaded, because the pre-rendered markup is the default build.
+
+### Moving to your own domain
+
+The address is written once, in `src/constants/site.js`. To move:
+
+1. Add the domain to the project in Vercel (Project → Settings → Domains) and
+   wait until it serves the site. Keep the old `vercel.app` domain attached.
+2. Run `npm run set-domain -- example.com`. It rewrites `SITE_URL` and adds a
+   permanent redirect from the old host to `vercel.json`. Commit and deploy.
+3. Re-render the social card, which prints the host: `npm run gen:images`.
+4. In Google Search Console, add the new domain as a property, submit its
+   `sitemap.xml`, and use Settings → Change of address on the old property.
+
+Do step 1 first: once step 2 is deployed, the old address redirects to the new
+one whether or not it works yet.
 
 ## API
 

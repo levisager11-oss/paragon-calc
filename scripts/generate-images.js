@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PARAGONS, POWER_LIMITS, GAME_VERSION } from "../src/constants/paragons.js";
 import { MAX_POWER } from "../src/utils/calculator.js";
+import { SITE_HOST } from "../src/constants/site.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -150,7 +151,7 @@ ${fontCss}
   </div>
 
   <div class="foot">
-    <span class="url">paragon-calc.vercel.app</span>
+    <span class="url">${SITE_HOST}</span>
     <span class="badge">${n(MAX_POWER)} power = Degree 100</span>
   </div>
 </body></html>`;

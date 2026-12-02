@@ -91,6 +91,15 @@ export function decodeState(search) {
   return out;
 }
 
+// Run any build object through the same validation a shared link gets. Saved
+// builds come back from localStorage, which can hold anything: a build saved
+// before a Paragon was renamed, or a value edited by hand. Loading one of those
+// raw handed the app a Paragon id it could not look up and blanked the page.
+export function normalizeState(state) {
+  const s = state && typeof state === "object" ? state : {};
+  return decodeState(encodeState({ ...s, paragon: PARAGONS[s.paragon] ? s.paragon : DEFAULT_STATE.paragon }));
+}
+
 // True when the query string carries any recognised build parameter, so the app
 // can tell an intentional shared/deep link apart from a bare visit.
 export function hasBuildParams(search) {

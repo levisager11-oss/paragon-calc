@@ -4,65 +4,77 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary Meta Tags -->
-    <title>BTD6 Paragon Calculator | Find Exact Degree Requirements</title>
-    <meta name="description" content="Free, open-source BTD6 Paragon degree calculator. Enter your sacrifices to get the exact degree (1–100) for all 14 Paragons, and see exactly what is being wasted." />
-    <meta name="keywords" content="btd6 paragon calculator, bloons td 6 paragon degree, btd6 paragon degree calculator, paragon power points, apex plasma master, glaive dominus, ascended shadow, navarch of the seas, master builder, magus perfectus, goliath doomship, nautic siege core, geraldo totems, btd6 calculator, ninja kiwi, bloons paragon guide" />
+    <!-- Primary Meta Tags. Tokens like __SITE_URL__ are filled in by the
+         site-html-tokens plugin in vite.config.js, from the app's own constants. -->
+    <title>BTD6 Paragon Calculator – Degree 100 Requirements (Update __GAME_UPDATE__)</title>
+    <meta name="description" content="Free BTD6 Paragon degree calculator for Update __GAME_UPDATE__. Enter pops, cash, Tier 5s and totems to see your exact degree (1–100), or plan what Degree 100 needs." />
     <meta name="author" content="Paragon Calculator" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="google-site-verification" content="SaTamI2kIpo5f0OCzfcUgvO0unoBJtge3sSRhG_iZnA" />
     <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
-    <link rel="canonical" href="https://paragon-calc.vercel.app/" />
+    <link rel="canonical" href="__SITE_URL__/" />
 
     <!-- Favicons -->
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/logo-96.png" />
+    <link rel="apple-touch-icon" href="/logo-180.png" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://paragon-calc.vercel.app/" />
-    <meta property="og:title" content="BTD6 Paragon Calculator | Find Exact Degree Requirements" />
-    <meta property="og:description" content="Work out the exact degree for all 14 BTD6 Paragons before you sacrifice. Covers pops, income, the cash slider, extra Tier 5s and Geraldo totems." />
-    <meta property="og:image" content="https://paragon-calc.vercel.app/og-image.png" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="BTD6 Paragon Calculator – Degree 100 Requirements (Update __GAME_UPDATE__)" />
+    <meta property="og:description" content="Work out the exact degree for all __PARAGON_COUNT__ BTD6 Paragons before you sacrifice. Covers pops, income, the cash slider, extra Tier 5s and Geraldo totems." />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="BTD6 Paragon Calculator — the Paragon power caps: Pops &amp; Income 125,000, Cash 80,000, Extra Tier 5s 50,000" />
+    <meta property="og:image:alt" content="BTD6 Paragon Calculator — the Paragon power caps: Pops &amp; Income __POPS_CAP__, Cash __CASH_CAP__, Extra Tier 5s __T5_CAP__" />
     <meta property="og:site_name" content="BTD6 Paragon Calculator" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://paragon-calc.vercel.app/" />
-    <meta name="twitter:title" content="BTD6 Paragon Calculator | Find Exact Degree Requirements" />
-    <meta name="twitter:description" content="Work out the exact degree for all 14 BTD6 Paragons, or set a target degree and let the Goal Planner solve for the cheapest inputs. Solo and co-op." />
-    <meta name="twitter:image" content="https://paragon-calc.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="BTD6 Paragon Calculator — the Paragon power caps: Pops &amp; Income 125,000, Cash 80,000, Extra Tier 5s 50,000" />
+    <meta name="twitter:url" content="__SITE_URL__/" />
+    <meta name="twitter:title" content="BTD6 Paragon Calculator – Degree 100 Requirements (Update __GAME_UPDATE__)" />
+    <meta name="twitter:description" content="Work out the exact degree for all __PARAGON_COUNT__ BTD6 Paragons, or set a target degree and let the Goal Planner solve for the cheapest inputs. Solo and co-op." />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+    <meta name="twitter:image:alt" content="BTD6 Paragon Calculator — the Paragon power caps: Pops &amp; Income __POPS_CAP__, Cash __CASH_CAP__, Extra Tier 5s __T5_CAP__" />
 
     <!-- Fonts: self-hosted, no third-party request -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter.woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/fonts.css" />
 
-    <!-- Apply the stored theme before first paint so the page never flashes the
-         wrong canvas colour while the bundle loads. -->
+    <!-- Before first paint: apply the stored theme so the page never flashes
+         the wrong canvas colour, and decide what to show while the bundle
+         loads. The calculator is pre-rendered into #root in its default state
+         (scripts/prerender.js). A link that carries a build (?paragon=...)
+         would show that default for a moment before switching, so those
+         visits get the neutral skeleton instead. -->
     <script>
       (function () {
+        var root = document.documentElement;
         try {
           var t = localStorage.getItem("theme");
           if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", t);
+          root.setAttribute("data-theme", t);
         } catch (e) {}
+        if (/[?&](paragon|diff|mode|players|boost|pops|income|t5|sac|slider|totems)=/.test(location.search)) {
+          root.setAttribute("data-boot", "skeleton");
+        }
       })();
     </script>
 
-    <!-- Critical shell: paints the canvas and a layout skeleton on the first
-         frame. React replaces #root wholesale once the bundle is ready. -->
+    <!-- Critical shell for the skeleton. React replaces #root wholesale once
+         the bundle is ready. -->
     <style>
       :root { --boot-canvas: #0B0D12; --boot-surface: #12151C; --boot-sunken: #0E1116; --boot-border: rgba(255,255,255,.08); }
       [data-theme="light"] { --boot-canvas: #F7F8FA; --boot-surface: #FFFFFF; --boot-sunken: #F1F3F6; --boot-border: rgba(16,20,28,.10); }
       html, body { margin: 0; background: var(--boot-canvas); }
-      .boot { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+      .boot { display: none; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+      [data-boot="skeleton"] .boot { display: block; }
+      [data-boot="skeleton"] .prerendered { display: none; }
+      .boot-status { display: none; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      [data-boot="skeleton"] .boot-status { display: block; }
       .boot-header { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--boot-border); }
       .boot-main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; padding: 40px 0; align-items: start; }
       .boot-block { background: var(--boot-surface); border: 1px solid var(--boot-border); border-radius: 16px; }
@@ -77,16 +89,27 @@
     <!-- Web App Manifest -->
     <link rel="manifest" href="/manifest.json" />
 
-    <!-- Structured Data: WebApplication -->
+    <!-- Structured Data: the site (its name in search results) and the app. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "BTD6 Paragon Calculator",
+      "alternateName": ["Paragon Calculator", "Paragon Calc"],
+      "url": "__SITE_URL__/"
+    }
+    </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "BTD6 Paragon Calculator",
-      "url": "https://paragon-calc.vercel.app/",
-      "description": "Calculate the exact Paragon degree (1-100) for all 14 Paragons in Bloons TD 6. Supports the Update 57 power rules: the cash slider, sacrificed tower costs, pops, income, extra T5s, and Geraldo's Totems.",
+      "url": "__SITE_URL__/",
+      "description": "Calculate the exact Paragon degree (1-100) for all __PARAGON_COUNT__ Paragons in Bloons TD 6. Supports the Update __GAME_UPDATE__ power rules: the cash slider, sacrificed tower costs, pops, income, extra Tier 5s and Geraldo's totems.",
       "applicationCategory": "GameApplication",
       "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -104,29 +127,8 @@
     }
     </script>
 
-    <!-- FAQPage markup deliberately lives on /faq only. Google requires the
-         marked-up Q&A to be visible on the page carrying the markup, and this
-         SPA shell renders the calculator, not the FAQ. /faq renders all of
-         src/constants/faq.js visibly and carries the matching JSON-LD. -->
-    <!-- Structured Data: BreadcrumbList -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "BTD6 Paragon Calculator",
-          "item": "https://paragon-calc.vercel.app/"
-        }
-      ]
-    }
-    </script>
-
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9156198299199380"
-     crossorigin="anonymous"></script>
+    <!-- FAQPage markup deliberately lives on /faq only: that page shows every
+         question in src/constants/faq.js and carries the matching JSON-LD. -->
   </head>
   <body>
     <div id="root">
@@ -146,19 +148,16 @@
           <div class="boot-block boot-pulse" style="height:420px"></div>
         </div>
       </div>
-      <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" role="status">Loading the Paragon calculator…</p>
+      <p class="boot-status" role="status">Loading the Paragon calculator…</p>
+      <!-- The build replaces this comment with the calculator's markup, wrapped
+           in .prerendered. Under `vite dev` it stays a comment. -->
+      <!--prerender-->
     </div>
     <noscript>
-      <h1>BTD6 Paragon Calculator</h1>
-      <p>
-        This calculator needs JavaScript to run. In Bloons TD 6 a Paragon's degree comes from
-        Paragon Power Points, capped at 200,000 for Degree 100: Pops &amp; Income (max 125,000),
-        Cash Investment (max 80,000) and Extra Tier 5s
-        (max 50,000), plus Geraldo's Paragon Power Totems at 2,000 uncapped points each.
-      </p>
-      <p>
-        <a href="/paragons">Browse all 14 Paragons and their costs</a> &middot;
-        <a href="/faq">Read the Paragon FAQ</a>
+      <p style="max-width:1200px;margin:0 auto;padding:16px 24px;font:15px/24px system-ui,sans-serif;color:#9BA3B4">
+        The calculator needs JavaScript to work out a degree. Everything on
+        <a href="/degrees">the degree table</a>, <a href="/paragons">the __PARAGON_COUNT__ Paragon pages</a>
+        and <a href="/faq">the FAQ</a> reads without it.
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
