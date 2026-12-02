@@ -1,7 +1,7 @@
 import { Trophy } from "lucide-react";
 import {
   POWER_LIMITS, CASH_POWER_PER_BASE_PRICE, MAX_EQUIVALENT_POPS, CASH_CAP_MULTIPLE,
-  GAME_VERSION,
+  POWER_RULES_VERSION,
 } from "../constants/paragons.js";
 import {
   MAX_POWER, getBasePrice, cashForPower, calculateDegreeFromPower, maxT5sFor,
@@ -49,7 +49,7 @@ export default function DegreeAnswers({ paragon, difficulty, difficultyName }) {
       </h2>
       <p className="section-lede">
         Degree 100 is the highest Paragon degree in Bloons TD 6, and it takes{" "}
-        <strong>{n(MAX_POWER)} Paragon power</strong>. Since Update {GAME_VERSION} that is
+        <strong>{n(MAX_POWER)} Paragon power</strong>. Since Update {POWER_RULES_VERSION} that is
         within reach in solo play without Geraldo. This is what fills each source:
       </p>
 

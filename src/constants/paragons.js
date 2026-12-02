@@ -58,7 +58,11 @@ export const PARAGONS = {
     name: "Navarch of the Seas",
     tower: "Monkey Buccaneer",
     mediumCost: 550000,
-    maxT4Cost: { easy: 11480, medium: 13500, hard: 14580, impoppable: 16200 },
+    // v58.0 moved $100 from Double Shot (2xx, $425 -> $325) to Destroyer (3xx,
+    // $3,350 -> $3,450). The Medium total is unchanged, but each upgrade is
+    // rounded to the nearest $5 per difficulty, which takes $5 off Hard:
+    // 460 -> 350 (-110) and 3,620 -> 3,725 (+105).
+    maxT4Cost: { easy: 11480, medium: 13500, hard: 14575, impoppable: 16200 },
     maxT4Build: "4-2-0",
     category: "military",
     description: "The ruler of the waters. Features three fighter planes, six triple-barreled cannon-and-grape turrets, and the legendary ability to hook and instantly destroy BADs.",
@@ -285,7 +289,20 @@ export const SLIDER_CAP_MULTIPLE = Math.round(CASH_CAP_MULTIPLE * SLIDER_PREMIUM
 export const PARAGON_BOOST_DEGREES = 25;
 
 // The game version the roster, prices and power rules above were verified against.
-export const GAME_VERSION = "57.0";
+//
+// v58.0 (1 December 2026) changed no Paragon rule and no Paragon price, and its
+// new tower, the Bloonscrapper, has no Paragon. What it did touch: the Monkey
+// Buccaneer's Double Shot and Destroyer prices (see Navarch's maxT4Cost), the
+// Wizard Monkey's bottom path and the Spike Factory's Spike Storm (+$1,000) —
+// neither of which is on its tower's priciest Tier 4 build — and it added the
+// Degrees of Insight Monkey Knowledge, an in-game degree preview (see the FAQ).
+export const GAME_VERSION = "58.0";
+
+// The update that last changed how Paragon power is earned (it dropped upgrade
+// tiers and raised the pops and cash caps). Copy that says "since Update X" must
+// quote this, not GAME_VERSION — otherwise every later patch would appear to
+// have introduced rules it merely kept.
+export const POWER_RULES_VERSION = "57.0";
 
 // Paragon artwork lives in public/paragon-art/<slug>.png, keyed by the same
 // slug the /paragons/<slug> routes use so the two never drift. Files are

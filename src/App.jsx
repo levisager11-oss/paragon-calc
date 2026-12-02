@@ -7,7 +7,7 @@ import {
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
-  PARAGONS, DIFFICULTY_MULTIPLIERS, POWER_LIMITS, GAME_VERSION,
+  PARAGONS, DIFFICULTY_MULTIPLIERS, POWER_LIMITS, GAME_VERSION, POWER_RULES_VERSION,
   MAX_EQUIVALENT_POPS, CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE, PARAGON_BOOST_DEGREES,
   paragonSlug,
 } from "./constants/paragons";
@@ -1197,10 +1197,11 @@ export default function App() {
               <p className="section-lede">
                 A Paragon&rsquo;s degree comes from Paragon Power Points, which top out at{" "}
                 {MAX_POWER.toLocaleString("en-US")} at Degree 100. Three categories each have their own ceiling;
-                Geraldo&rsquo;s totems sit outside all of them. These are the Update {GAME_VERSION} rates —
-                upgrade tiers on sacrificed towers stopped counting in that update. The Xbox, PlayStation
-                and Switch versions have not received it yet and still use the older, lower caps, so
-                console results will differ.
+                Geraldo&rsquo;s totems sit outside all of them. These rates have applied since Update{" "}
+                {POWER_RULES_VERSION}, when upgrade tiers on sacrificed towers stopped counting, and
+                Update {GAME_VERSION} left them unchanged. The Xbox, PlayStation and Switch versions
+                receive updates later than PC and mobile; until they have Update {POWER_RULES_VERSION}{" "}
+                they use the older, lower caps, so console results can differ.
               </p>
 
               <div className="guide-grid">

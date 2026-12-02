@@ -86,8 +86,12 @@ scaling a tower's total instead lands a few dollars off. The priciest legal non-
 largest chunk the cash optimiser can move off the slider — is therefore stored
 per difficulty as `maxT4Cost`, not derived.
 
-Prices, power caps and the Paragon roster are current as of BTD6 **v57.0**, which
-added the Sniper Monkey's S.P.I.D.E.R. Monkey ($800,000 on Medium).
+Prices, power caps and the Paragon roster are current as of BTD6 **v58.0**
+(1 December 2026). The power rules date from **v57.0**, which also added the
+Sniper Monkey's S.P.I.D.E.R. Monkey ($800,000 on Medium); v58.0 kept them, added
+no Paragon, and only moved a few upgrade prices (see the note on `GAME_VERSION`
+in `src/constants/paragons.js`). Copy that says "since Update X" reads
+`POWER_RULES_VERSION`, not `GAME_VERSION`.
 
 ## Design system
 
@@ -231,7 +235,7 @@ adds 25 degrees, capped at 100 — the response then also reports `base_degree`)
 `upgrade_count` is still accepted so older clients keep working, but since v57.0
 it contributes nothing and the response carries an `upgrades_ignored` warning;
 `breakdown.upgrades` stays in the response as a fixed zero. `formula_version` is
-`2.0` and `formula_revision` is `btd6-v57.0`.
+`2.0` and `formula_revision` is `btd6-v58.0`.
 
 `player_count` sizes the lobby, and therefore the extra-Tier-5 ceiling: a
 two-player game allows 3, not the 9 a four-player game does. The web UI has the
