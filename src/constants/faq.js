@@ -10,7 +10,7 @@
 
 import { MAX_POWER, soloCeilingFacts } from "../utils/calculator.js";
 import {
-  PARAGONS, POWER_LIMITS, GAME_VERSION, PARAGON_BOOST_DEGREES,
+  PARAGONS, POWER_LIMITS, GAME_VERSION, POWER_RULES_VERSION, PARAGON_BOOST_DEGREES,
   MAX_EQUIVALENT_POPS, CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE,
 } from "./paragons.js";
 
@@ -30,7 +30,7 @@ export const SOLO_CEILING = soloCeilingFacts(STANDARD);  // 205,000 power · Deg
 export const DART_CEILING = soloCeilingFacts(DART);      // 211,000 power · Degree 100 · 0 totems
 
 // With cash maxed, the pops & income still needed to close the rest of the gap
-// to Degree 100 (21.6M as of v57.0).
+// to Degree 100 (21.6M since v57.0).
 const POPS_FOR_100_WITH_MAX_CASH =
   (MAX_POWER - POWER_LIMITS.cash.maxPower) * POWER_LIMITS.pops.popDivisor;
 const millions = (v) => `${+(v / 1e6).toFixed(2)}M`;
@@ -50,11 +50,11 @@ const paragonSummary = (p) =>
 export const FAQ_ITEMS = [
   {
     q: "How are Paragon degrees calculated in BTD6?",
-    a: `A Paragon's degree comes from Paragon Power Points, capped at ${n(MAX_POWER)} for Degree 100. Power is earned in three categories — Pops & Income (max ${n(POWER_LIMITS.pops.maxPower)}), Cash Investment (max ${n(POWER_LIMITS.cash.maxPower)}) and Extra Tier 5s (max ${n(POWER_LIMITS.t5.maxPower)}) — plus Geraldo's Paragon Power Totems, which add ${n(TOTEM_POWER)} points each and are uncapped. Update ${GAME_VERSION} removed the old fourth category, upgrade tiers on sacrificed towers, and raised the Pops & Income and Cash caps to make up for it. The exact degree for a given power total follows a fixed cubic threshold curve.`,
+    a: `A Paragon's degree comes from Paragon Power Points, capped at ${n(MAX_POWER)} for Degree 100. Power is earned in three categories — Pops & Income (max ${n(POWER_LIMITS.pops.maxPower)}), Cash Investment (max ${n(POWER_LIMITS.cash.maxPower)}) and Extra Tier 5s (max ${n(POWER_LIMITS.t5.maxPower)}) — plus Geraldo's Paragon Power Totems, which add ${n(TOTEM_POWER)} points each and are uncapped. Update ${POWER_RULES_VERSION} removed the old fourth category, upgrade tiers on sacrificed towers, and raised the Pops & Income and Cash caps to make up for it. The exact degree for a given power total follows a fixed cubic threshold curve.`,
   },
   {
     q: "How do I get a Degree 100 Paragon in solo play?",
-    a: `Since Update ${GAME_VERSION} you no longer need totems or extra Tier 5s for it. Maxed Pops & Income (${n(POWER_LIMITS.pops.maxPower)}) plus maxed Cash (${n(POWER_LIMITS.cash.maxPower)}) comes to ${n(SOLO_CEILING.power)} power, which is Degree ${SOLO_CEILING.degree}. With cash maxed at ${CASH_CAP_MULTIPLE}x the base price, ${millions(POPS_FOR_100_WITH_MAX_CASH)} equivalent pops is enough for the full ${n(MAX_POWER)}. Every Geraldo Paragon Power Totem (${n(TOTEM_POWER)} power) or extra Tier 5 (${n(POWER_LIMITS.t5.pointsPerExtra)}; the ${duplicateT5Towers} can absorb one solo) lowers the pops or cash you still need.`,
+    a: `Since Update ${POWER_RULES_VERSION} you no longer need totems or extra Tier 5s for it. Maxed Pops & Income (${n(POWER_LIMITS.pops.maxPower)}) plus maxed Cash (${n(POWER_LIMITS.cash.maxPower)}) comes to ${n(SOLO_CEILING.power)} power, which is Degree ${SOLO_CEILING.degree}. With cash maxed at ${CASH_CAP_MULTIPLE}x the base price, ${millions(POPS_FOR_100_WITH_MAX_CASH)} equivalent pops is enough for the full ${n(MAX_POWER)}. Every Geraldo Paragon Power Totem (${n(TOTEM_POWER)} power) or extra Tier 5 (${n(POWER_LIMITS.t5.pointsPerExtra)}; the ${duplicateT5Towers} can absorb one solo) lowers the pops or cash you still need.`,
   },
   {
     q: "What is the cash slider and is it worth using?",
@@ -89,7 +89,11 @@ export const FAQ_ITEMS = [
     a: `Add up the pop totals shown on each non-Tier-5 tower you plan to sacrifice. One power is earned per ${POWER_LIMITS.pops.popDivisor} pops, and cash generated counts as four pops per $1 (so $${POWER_LIMITS.pops.popDivisor / 4} of income equals one power). The built-in pop counter lets you enter each tower's pops and sums them for you.`,
   },
   {
+    q: "Can I see a Paragon's degree in game before I buy it?",
+    a: `Partly. Update 58.0 added the Degrees of Insight Monkey Knowledge, which makes the Paragon confirmation panel show the degree you are about to get. It can only predict up to the highest degree you have already reached with that Paragon, so it cannot tell you what a first Degree 100 needs. This calculator has no such limit: it works for any degree, shows what each source contributes, and lets you plan before you have spent anything in the game.`,
+  },
+  {
     q: "Is this calculator accurate and up to date?",
-    a: `It models the current Update ${GAME_VERSION} Paragon formula, including the cash slider and Geraldo totems, and is open-source so the math can be checked. The Xbox, PlayStation and Switch versions have not received that update yet and still use the older, lower caps, so results there will differ. The degree curve is pinned by a regression test against the documented in-game values. Use the Goal Planner to work backwards from a target degree, or enter your sacrifices directly to see the exact degree you will get.`,
+    a: `It is current for Update ${GAME_VERSION}, including the cash slider and Geraldo totems, and is open-source so the math can be checked. The Paragon power rules were last changed in Update ${POWER_RULES_VERSION}, and Update ${GAME_VERSION} kept them as they were. The Xbox, PlayStation and Switch versions receive updates later than PC and mobile; until they have Update ${POWER_RULES_VERSION} they use the older, lower caps, so results there can differ. The degree curve is pinned by a regression test against the documented in-game values. Use the Goal Planner to work backwards from a target degree, or enter your sacrifices directly to see the exact degree you will get.`,
   },
 ];

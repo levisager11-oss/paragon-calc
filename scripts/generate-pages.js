@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import {
-  PARAGONS, DIFFICULTY_MULTIPLIERS, POWER_LIMITS, GAME_VERSION, paragonSlug,
+  PARAGONS, DIFFICULTY_MULTIPLIERS, POWER_LIMITS, GAME_VERSION, POWER_RULES_VERSION, paragonSlug,
   CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE, CASH_POWER_PER_BASE_PRICE,
 } from "../src/constants/paragons.js";
 import {
@@ -553,7 +553,7 @@ function paragonPage(p) {
 
   <section class="card">
     <h2>Degree 100 ${esc(p.name)} requirements</h2>
-    <p>Degree 100 takes <strong>${num(MAX_POWER)} Paragon power</strong>. Since Update ${esc(GAME_VERSION)}, maxed pops and cash alone come to ${num(
+    <p>Degree 100 takes <strong>${num(MAX_POWER)} Paragon power</strong>. Since Update ${esc(POWER_RULES_VERSION)}, maxed pops and cash alone come to ${num(
       POWER_LIMITS.pops.maxPower + POWER_LIMITS.cash.maxPower
     )} power, so a solo ${esc(
       p.name
@@ -880,7 +880,7 @@ The site has one calculator, at ${SITE_URL}/. There are no separate modes or alt
 - [FAQ](${SITE_URL}/faq): how Paragon degrees are calculated
 - [About and privacy](${SITE_URL}/about)
 
-## Paragon power rules (Update ${GAME_VERSION})
+## Paragon power rules (in force since Update ${POWER_RULES_VERSION}, unchanged in ${GAME_VERSION})
 
 - Degree 100 needs ${num(getPowerThreshold(100))} Paragon power.
 - Pops and income: 1 power per ${POWER_LIMITS.pops.popDivisor} pops or $${POWER_LIMITS.pops.incomeDivisor} generated, up to ${num(POWER_LIMITS.pops.maxPower)}.
