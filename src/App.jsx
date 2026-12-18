@@ -11,7 +11,7 @@ import {
   MAX_EQUIVALENT_POPS, CASH_CAP_MULTIPLE, SLIDER_CAP_MULTIPLE, PARAGON_BOOST_DEGREES,
   paragonSlug,
 } from "./constants/paragons";
-import { REPO_URL } from "./constants/site";
+import { REPO_URL, TOKI_URL } from "./constants/site";
 import {
   calculateParagonData, reverseCalculate, getBasePrice, getMaxT4Cost,
   splitIntoSacrificeTowers, maxT5sFor, soloCeilingFacts, MAX_POWER,
@@ -1252,17 +1252,24 @@ export default function App() {
           </main>
         </div>
 
-        <ParagonLinks />
-
         {/* ── MORE FROM THE DEVELOPER ── */}
         <section className="more-games" aria-labelledby="more-games-title">
           <h2 id="more-games-title" className="paragon-selector-title">More from the developer</h2>
-          <p className="more-games-text">
-            <a href="https://www.playtoki.app" target="_blank" rel="noopener noreferrer">Toki</a>{" "}
-            — free browser games you can play straight away, no account needed, with high scores
-            and friends if you want them.
-          </p>
+          <a className="toki-card" href={TOKI_URL} target="_blank" rel="noopener">
+            <span className="toki-shots" aria-hidden="true">
+              {["apex", "coastr", "thaw"].map((game) => (
+                <img key={game} src={`/toki/${game}.webp`} alt="" width="512" height="288" loading="lazy" decoding="async" />
+              ))}
+            </span>
+            <span className="toki-text">
+              <strong>Toki: free browser games</strong>
+              <span>Race, build a theme park or skate across a frozen lake. No download, no account.</span>
+            </span>
+            <span className="toki-go">Play on Toki</span>
+          </a>
         </section>
+
+        <ParagonLinks />
 
         <footer className="site-footer">
           <nav className="footer-nav" aria-label="Footer">

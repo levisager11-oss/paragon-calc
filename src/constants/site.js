@@ -16,3 +16,8 @@ export const SITE_URL = "https://paragon-calc.vercel.app";
 export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = "BTD6 Paragon Calculator";
 export const REPO_URL = "https://github.com/levisager11-oss/paragon-calc";
+
+// The developer's other project, linked from the home page and the static pages.
+// Links to it carry rel="noopener" without "noreferrer", so that its own visitor
+// statistics can tell who came from here.
+export const TOKI_URL = "https://playtoki.app";

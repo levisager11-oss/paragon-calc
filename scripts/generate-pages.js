@@ -38,7 +38,7 @@ import {
 } from "../src/utils/calculator.js";
 import { degreeStats } from "../src/utils/degreeStats.js";
 import { FAQ_ITEMS } from "../src/constants/faq.js";
-import { SITE_URL, SITE_NAME, REPO_URL } from "../src/constants/site.js";
+import { SITE_URL, SITE_NAME, REPO_URL, TOKI_URL } from "../src/constants/site.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -400,6 +400,7 @@ ${main}
       <a href="/about">About &amp; privacy</a><span>&bull;</span>
       <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
+    <p>More from the developer: <a href="${TOKI_URL}" target="_blank" rel="noopener">Toki</a>, free browser games with no download and no account.</p>
     <p>Free, open-source BTD6 Paragon degree calculator. Bloons TD 6 is a trademark of Ninja Kiwi. Not affiliated with Ninja Kiwi.</p>
     <p class="muted">&copy; ${new Date().getFullYear()} Paragon Calculator.</p>
   </footer>
